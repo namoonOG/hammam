@@ -8,7 +8,7 @@ body {
   position: relative;
   isolation: isolate;
   min-height: 100vh;
-  padding: 32px;
+  padding: 32px 32px 154px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -76,6 +76,7 @@ body::before {
 
 .tab:last-child { border-right: 0; }
 .tab:hover, .tab.active { color: #fff; }
+.tab:focus-visible { outline: 2px solid #a985ce; outline-offset: 3px; border-radius: 8px; }
 .tab-icon { color: #ccc; font-size: 27px; line-height: 1; }
 
 .top-divider, .divider {
@@ -135,9 +136,11 @@ h1 { margin-bottom: 8px; font-size: clamp(30px, 3.2vw, 48px); line-height: 1.1; 
   transition: background .2s, border-color .2s, color .2s, transform .2s;
 }
 
-.social-button img {
+.social-button img,
+.social-button .social-icon {
   width: 21px;
   height: 21px;
+  flex: 0 0 21px;
   object-fit: contain;
   opacity: .9;
 }
@@ -149,7 +152,8 @@ h1 { margin-bottom: 8px; font-size: clamp(30px, 3.2vw, 48px); line-height: 1.1; 
   color: #fff;
 }
 
-.social-button:hover img { opacity: 1; }
+.social-button:hover img,
+.social-button:hover .social-icon { opacity: 1; }
 
 .page-heading {
   display: flex;
@@ -179,6 +183,8 @@ h1 { margin-bottom: 8px; font-size: clamp(30px, 3.2vw, 48px); line-height: 1.1; 
   flex: 0 0 48px;
   display: grid;
   place-items: center;
+  object-fit: cover;
+  object-position: center;
   border-radius: 50%;
   background: linear-gradient(145deg, #444, #222);
   color: #fff;
@@ -290,7 +296,7 @@ footer { margin-top: 25px; color: #777; font-size: 16px; text-align: center; }
 @keyframes page-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 850px) {
-  body { padding: 18px; }
+  body { padding: 18px 18px 154px; }
   .profile { padding: 18px 25px 28px; }
   .identity { gap: 25px; padding: 30px 5px; min-height: 0; }
   .avatar { width: 140px; height: 140px; flex-basis: 140px; font-size: 40px; }
@@ -298,7 +304,7 @@ footer { margin-top: 25px; color: #777; font-size: 16px; text-align: center; }
 }
 
 @media (max-width: 600px) {
-  body { padding: 12px; }
+  body { padding: 12px 12px 162px; }
   .profile { padding: 12px 14px 22px; }
   .tab { gap: 6px; font-size: 14px; }
   .tab-icon { font-size: 21px; }
@@ -309,7 +315,8 @@ footer { margin-top: 25px; color: #777; font-size: 16px; text-align: center; }
   .bio-text { font-size: 14px; margin-top: 14px; }
   .socials { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 22px 0 0; }
   .social-button { min-height: 52px; padding: 10px; font-size: 12px; gap: 8px; }
-  .social-button img { width: 18px; height: 18px; }
+  .social-button img,
+  .social-button .social-icon { width: 18px; height: 18px; flex-basis: 18px; }
   .page-heading { align-items: flex-start; flex-direction: column; padding: 24px 3px 18px; }
   .friend { flex-wrap: wrap; padding: 12px; }
   .friend-links { margin-left: 60px; }
@@ -484,4 +491,577 @@ input[type="range"]:focus-visible { outline: 2px solid #a985ce; outline-offset: 
 }
 @media (max-width: 600px) {
   .friend-description { font-size: 11px; }
+}
+
+
+/* Компактный плавающий регулятор громкости */
+.floating-volume {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.floating-volume-button {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid #806b9c;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #292331, #15121b);
+  color: #e5d2f8;
+  font-size: 23px;
+  cursor: pointer;
+  box-shadow: 0 8px 25px #0009, 0 0 20px #a985ce20;
+  transition: transform .2s, background .2s, border-color .2s;
+}
+.floating-volume-button:hover { transform: translateY(-2px); border-color: #c4a4e6; }
+.floating-volume-button.is-muted { color: #91879c; }
+.floating-volume-panel {
+  width: 230px;
+  padding: 16px;
+  border: 1px solid #51445f;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #211d29f5, #111015f5);
+  box-shadow: 0 12px 35px #000b;
+  backdrop-filter: blur(14px);
+}
+.floating-volume-panel[hidden] { display: none; }
+.floating-volume-heading { display: flex; justify-content: space-between; gap: 10px; color: #eee5f7; font-size: 12px; font-weight: 600; }
+#floating-volume-value { color: #c4a4e6; font-variant-numeric: tabular-nums; }
+#floating-volume-slider { width: 100%; margin: 16px 0 10px; }
+@media (max-width: 600px) {
+  .floating-volume { right: 14px; bottom: 14px; }
+  .floating-volume-button { width: 46px; height: 46px; }
+  .floating-volume-panel { width: min(230px, calc(100vw - 28px)); }
+}
+
+/* Плашка «Топ мемов» */
+.memes-empty {
+  min-height: 260px;
+  margin: 0 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #39313f;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #211b2aee, #111014ee);
+  color: #eee5f7;
+  font-size: 20px;
+  font-weight: 700;
+}
+.memes-empty-icon { font-size: 42px; }
+.memes-empty small { color: #a49bad; font-size: 12px; font-weight: 400; }
+
+/* Компактный музыкальный плеер, закреплённый внизу справа */
+.player.mini-player {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 19;
+  width: 340px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  gap: 3px 11px;
+  border: 1px solid #51445f;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #211d29f5, #111015f5);
+  box-shadow: 0 12px 35px #000b;
+  backdrop-filter: blur(14px);
+  text-align: left;
+}
+.mini-player .cover {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  border-radius: 10px;
+  font-size: 0;
+}
+.mini-player .cover::before { inset: 5px; }
+.mini-player .cover::after { width: 19px; height: 19px; border-width: 2px; font-size: 10px; }
+.mini-player .now-playing-label { grid-column: 2; grid-row: 1; margin: 0; font-size: 8px; }
+.mini-player .track-name { grid-column: 2; grid-row: 2; min-width: 0; font-size: 13px; }
+.mini-player .track-artist { grid-column: 2; grid-row: 3; margin-top: 1px; font-size: 10px; }
+.mini-player .progress-row {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  gap: 7px;
+  margin-top: 8px;
+  font-size: 9px;
+}
+.mini-player .player-controls {
+  grid-column: 3;
+  grid-row: 1 / span 3;
+  gap: 9px;
+  margin: 0;
+}
+.mini-player .control { font-size: 14px; }
+.mini-player .play-button { width: 32px; height: 32px; font-size: 12px; }
+.mini-player .volume-row {
+  grid-column: 1 / -1;
+  grid-row: 5;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 9px;
+}
+.mini-player #volume { width: 82px; }
+.floating-volume { right: auto; left: 22px; bottom: 22px; align-items: flex-start; }
+@media (max-width: 600px) {
+  .player.mini-player { right: 12px; bottom: 12px; width: min(340px, calc(100% - 24px)); }
+  .floating-volume { left: 12px; bottom: 146px; }
+  .memes-empty { min-height: 210px; }
+}
+
+/* Если фон статичный (телефон, экономия трафика, отключённые анимации),
+   регулятор громкости фонового видео не нужен. */
+.has-static-background .floating-volume { display: none; }
+
+/* Плейлист мини-плеера */
+.player.mini-player { overflow: visible; }
+.mini-player::before { display: none; }
+.mini-player .playlist-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: auto;
+  padding: 5px 8px;
+  border: 1px solid #4d4059;
+  border-radius: 7px;
+  background: #ffffff08;
+  color: #d9c9ee;
+  font: inherit;
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, color .2s;
+}
+.mini-player .playlist-toggle:hover,
+.mini-player .playlist-toggle[aria-expanded="true"] { border-color: #a985ce; background: #6e568b40; color: #fff; }
+.mini-player .playlist-toggle:focus-visible { outline: 2px solid #a985ce; outline-offset: 3px; }
+.playlist-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  padding: 12px;
+  border: 1px solid #51445f;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #211d29fa, #111015fb);
+  box-shadow: 0 12px 35px #000c;
+  backdrop-filter: blur(14px);
+  text-align: left;
+}
+.playlist-panel[hidden] { display: none; }
+.playlist-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; padding: 0 2px; }
+.playlist-head .track-list-title { margin: 0; font-size: 9px; }
+.playlist-count { color: #8b7f99; font-size: 9px; }
+.playlist-panel .track-list {
+  display: grid;
+  gap: 4px;
+  max-height: 232px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #555 #171717;
+}
+.playlist-panel .track-list::-webkit-scrollbar { width: 6px; }
+.playlist-panel .track-list::-webkit-scrollbar-track { background: #171717; border-radius: 8px; }
+.playlist-panel .track-list::-webkit-scrollbar-thumb { background: #555; border-radius: 8px; }
+.playlist-panel .track-list::-webkit-scrollbar-thumb:hover { background: #777; }
+.playlist-panel .track {
+  min-height: 34px;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #ffffff06;
+  color: #d6c9e5;
+  font: inherit;
+  font-size: 12px;
+}
+.playlist-panel .track:hover { border-color: #625471; background: #ffffff0f; transform: none; }
+.playlist-panel .track:focus-visible { outline: 2px solid #a985ce; outline-offset: 1px; }
+.playlist-panel .track.selected {
+  border-color: #806b9c;
+  background: linear-gradient(100deg, #6e568b38, #ffffff08);
+  color: #fff;
+}
+.playlist-panel .track-number { width: 20px; flex: 0 0 20px; color: #81798d; font-size: 10px; text-align: center; }
+.playlist-panel .track.selected .track-number { color: #c8b3e4; }
+.playlist-panel .track-label { flex: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.playlist-panel .track-duration { flex: 0 0 auto; color: #81798d; font-size: 10px; font-variant-numeric: tabular-nums; }
+.mini-player:not(.is-playing) .playlist-panel .track.selected .track-indicator i { animation: none; height: 9px; }
+
+
+/* Пьедестал топ-3 мемов */
+.meme-podium {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(12px, 2.2vw, 28px);
+  max-width: 1050px;
+  margin: 34px auto 28px;
+  padding: 18px 12px 0;
+}
+.meme-place {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+.meme-video-frame {
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  max-height: 390px;
+  border: 1px solid #51445f;
+  border-radius: 15px;
+  background: #100e13;
+  box-shadow: 0 12px 32px #0008;
+}
+.meme-video-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #080709;
+}
+.meme-place-info {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 66px;
+  margin-top: 10px;
+  color: #f3edf8;
+}
+.meme-place-info > div { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.meme-place-info strong { font-size: 15px; letter-spacing: .08em; }
+.meme-place-info small { color: #a99db4; font-size: 11px; }
+.meme-rank {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 50%;
+  background: #302638;
+  border: 1px solid #665575;
+  color: #e7d8f4;
+  font-size: 18px;
+  font-weight: 800;
+}
+.place-first { transform: translateY(-28px); }
+.place-first .meme-video-frame {
+  border: 2px solid #d6ad55;
+  box-shadow: 0 0 0 4px #d6ad5522, 0 16px 42px #000a;
+}
+.place-first .meme-rank { color: #211707; background: linear-gradient(145deg,#ffe6a1,#c58c2f); border-color: #ffe4a0; }
+.place-second .meme-rank { color: #1b1b20; background: linear-gradient(145deg,#eeeef2,#92929d); }
+.place-third .meme-rank { color: #24150c; background: linear-gradient(145deg,#e8a878,#99552f); }
+.meme-crown {
+  position: absolute;
+  z-index: 3;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 30px;
+  filter: drop-shadow(0 3px 8px #000);
+}
+.podium-step {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 48px;
+  margin-top: 3px;
+  border: 1px solid #4a3e55;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg,#34283e,#1b1721);
+  color: #d7c6e5;
+  font-size: 20px;
+  font-weight: 800;
+}
+.place-first .podium-step {
+  height: 78px;
+  border-color: #98733b;
+  background: linear-gradient(180deg,#6a4d25,#302216);
+  color: #ffe3a0;
+}
+.place-second .podium-step { height: 58px; }
+.place-third .podium-step { height: 40px; }
+@media (max-width: 700px) {
+  .meme-podium { gap: 8px; padding-inline: 2px; margin-top: 28px; }
+  .meme-video-frame { border-radius: 10px; }
+  .meme-place-info { gap: 5px; min-height: 58px; flex-direction: column; }
+  .meme-place-info > div { align-items: center; }
+  .meme-place-info strong { font-size: 11px; }
+  .meme-place-info small { font-size: 9px; }
+  .meme-rank { width: 28px; height: 28px; flex-basis: 28px; font-size: 14px; }
+  .place-first { transform: translateY(-18px); }
+  .podium-step { height: 34px !important; font-size: 15px; }
+}
+
+/* Более аккуратный интерфейс видеоплееров топа мемов */
+.meme-video-frame { position: relative; border-color: #5b4b69; }
+.meme-video-frame video { cursor: pointer; }
+.meme-big-play {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid; place-items: center;
+  width: 58px; height: 58px;
+  padding: 0 0 0 3px;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  color: #fff;
+  background: #17121dcc;
+  box-shadow: 0 5px 24px #0009;
+  font-size: 21px;
+  cursor: pointer;
+  transition: opacity .2s, transform .2s, background .2s;
+  backdrop-filter: blur(8px);
+}
+.meme-big-play:hover { transform: translate(-50%, -50%) scale(1.08); background: #76549be8; }
+.meme-place.is-playing .meme-big-play,
+.good-meme.is-playing .meme-big-play { opacity: 0; pointer-events: none; }
+.meme-video-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 43px;
+  margin-top: 8px;
+  padding: 6px 9px;
+  border: 1px solid #4b3e56;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #211a29f2, #111015f2);
+  box-shadow: 0 7px 20px #0005;
+}
+.meme-video-controls button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px; height: 28px;
+  padding: 0;
+  border: 1px solid #665276;
+  border-radius: 50%;
+  color: #f4eaff;
+  background: #392b45;
+  font-size: 11px;
+  cursor: pointer;
+  transition: .18s ease;
+}
+.meme-video-controls button:hover { color: #fff; background: #76549b; border-color: #a88bc0; }
+.meme-video-controls .meme-seek {
+  min-width: 20px;
+  width: 100%;
+  height: 4px;
+  accent-color: #b68bdf;
+  cursor: pointer;
+}
+.meme-time { flex: 0 0 auto; color: #b8aabd; font-size: 10px; font-variant-numeric: tabular-nums; }
+.place-first .meme-video-controls { border-color: #80643b; }
+.place-first .meme-video-controls button { border-color: #927346; background: #49371f; }
+@media (max-width: 700px) {
+  .meme-video-controls { flex-wrap: wrap; justify-content: center; gap: 4px 8px; padding: 5px; min-height: 36px; }
+  .meme-video-controls .meme-seek { order: -1; flex: 1 0 100%; width: 100%; min-width: 0; height: 3px; margin: 0 2px; }
+  .meme-video-controls button { width: 25px; height: 25px; flex-basis: 25px; }
+  .meme-time { font-size: 8px; }
+  .meme-big-play { width: 42px; height: 42px; font-size: 16px; }
+}
+@media (max-width: 480px) {
+  .meme-video-controls { gap: 6px 14px; }
+  .meme-time { display: none; }
+}
+
+/* Компактный прокручиваемый список друзей */
+.friends-list {
+  max-height: 390px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 10px 10px;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #555 #171717;
+}
+.friends-list::-webkit-scrollbar { width: 7px; }
+.friends-list::-webkit-scrollbar-track { background: #171717; border-radius: 8px; }
+.friends-list::-webkit-scrollbar-thumb { background: #555; border-radius: 8px; }
+.friends-list::-webkit-scrollbar-thumb:hover { background: #777; }
+.friends-list .friend {
+  min-height: 66px;
+  padding: 9px 12px;
+  gap: 12px;
+  border-radius: 10px;
+}
+.friends-list .friend-avatar {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+}
+.friends-list .friend-info h3 { font-size: 14px; margin-bottom: 2px; }
+.friends-list .friend-info span { font-size: 11px; }
+.friends-list .friend-description { margin-top: 3px; font-size: 11px; line-height: 1.35; }
+.friends-list .friend-links { gap: 6px; }
+.friends-list .friend-links a { padding: 6px 9px; font-size: 11px; }
+@media (max-width: 600px) {
+  .friends-list { max-height: 340px; padding-right: 7px; }
+  .friends-list .friend { flex-wrap: nowrap; padding: 9px; gap: 9px; }
+  .friends-list .friend-links { margin-left: 0; }
+  .friends-list .friend-links a { padding: 6px 8px; }
+}
+
+/* Прокручиваемая область «Топа мемов» — по аналогии со списком друзей */
+.memes-scroll {
+  max-height: 390px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 10px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #555 #171717;
+}
+.memes-scroll::-webkit-scrollbar { width: 7px; }
+.memes-scroll::-webkit-scrollbar-track { background: #171717; border-radius: 8px; }
+.memes-scroll::-webkit-scrollbar-thumb { background: #555; border-radius: 8px; }
+.memes-scroll::-webkit-scrollbar-thumb:hover { background: #777; }
+.memes-scroll:focus-visible { outline: 2px solid #a985ce; outline-offset: 2px; border-radius: 10px; }
+@media (max-width: 600px) {
+  .memes-scroll { max-height: 340px; padding: 0 7px 10px; }
+}
+
+
+/* Отзывы и дополнительная подборка на странице топа мемов */
+.meme-review {
+  margin-top: 12px; padding: 12px 13px; text-align: left;
+  border: 1px solid #403449; border-radius: 12px;
+  background: linear-gradient(145deg, #211b28, #151219);
+}
+.meme-review span, .section-kicker {
+  display: block; color: #aa8bc5; font-size: 9px; font-weight: 800;
+  letter-spacing: .16em;
+}
+.meme-review p { margin: 6px 0 0; color: #d3c8dc; font-size: 12px; line-height: 1.5; }
+.meme-review.review-gold { border-color: #80643b; background: linear-gradient(145deg,#302516,#1c1713); }
+.meme-review.review-gold span { color: #e4bd70; }
+.good-memes {
+  max-width: 1050px; margin: 38px auto 10px; padding: 20px;
+  border: 1px solid #493b55; border-radius: 17px;
+  background: radial-gradient(ellipse at 10% 0%, #382747 0, #211a29 45%, #17131b 100%);
+  box-shadow: 0 14px 36px #0005;
+}
+.good-memes-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:16px; }
+.good-memes-heading h3 { margin:5px 0 0; color:#f5eefb; font-size:22px; }
+.good-memes-count { padding:6px 10px; border:1px solid #675078; border-radius:99px; color:#c8addd; font-size:9px; font-weight:800; letter-spacing:.12em; }
+.good-memes-empty { display:flex; align-items:center; gap:14px; padding:16px; border:1px dashed #665273; border-radius:12px; background:#100d1480; }
+.good-memes-icon { display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px; border-radius:12px; background:#4a365c; color:#ead8fa; font-size:23px; }
+.good-memes-empty strong { color:#eee5f5; font-size:13px; }
+.good-memes-empty p { margin:5px 0 0; color:#aa9bb5; font-size:12px; line-height:1.5; }
+@media (max-width:700px) {
+  .meme-review { padding:9px; margin-top:8px; }
+  .meme-review p { font-size:10px; }
+  .good-memes { margin-top:26px; padding:14px; }
+  .good-memes-heading h3 { font-size:19px; }
+  .good-memes-empty { align-items:flex-start; padding:12px; }
+}
+
+/* Блок «Хорошие мемы» в цветах общего фона сайта */
+.good-memes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 1180px;
+  margin: 38px auto 10px;
+  padding: 20px;
+  border: 1px solid #555;
+  border-radius: 17px;
+  background: rgba(15, 15, 15, .78);
+  box-shadow: 0 0 20px #0008, inset 0 0 25px #ffffff08;
+}
+.good-memes-heading { grid-column: 1 / -1; margin-bottom: 4px; }
+.good-memes-heading h3 { color: #f7efff; }
+.good-memes-heading h3::before { content: '☆'; color: #bd65ff; margin-right: 10px; text-shadow: 0 0 14px #a52cff; }
+.good-memes-count { border-color: #7625a5; color: #d7a8ff; background: #210d32; }
+.good-meme {
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid #49305d;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #171020, #09080e 75%);
+  box-shadow: 0 8px 22px #0008;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.good-meme:hover { transform: translateY(-4px); border-color: #a33bea; box-shadow: 0 10px 28px #8d22c533; }
+.good-meme .meme-video-frame {
+  max-height: 270px;
+  border-radius: 10px;
+  background: #050408;
+}
+.good-meme .meme-big-play { width: 46px; height: 46px; font-size: 17px; }
+/* Тот же плеер, что у топа, но в две строки — карточки здесь уже */
+.good-meme .meme-video-controls {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 10px;
+  min-height: 38px;
+  margin-top: 7px;
+  padding: 5px 7px;
+  border-radius: 10px;
+}
+.good-meme .meme-video-controls .meme-seek {
+  order: -1;
+  flex: 1 0 100%;
+  width: 100%;
+  min-width: 0;
+  height: 3px;
+  margin: 0 2px;
+}
+.good-meme .meme-video-controls button { width: 26px; height: 26px; flex-basis: 26px; font-size: 10px; }
+.good-meme .meme-time { font-size: 9px; }
+.good-meme p {
+  position: relative;
+  min-height: 60px;
+  margin: 8px 0 0;
+  padding: 22px 9px 9px;
+  border: 1px solid #392746;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #15101d, #0b0910);
+  color: #d9cce5;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.good-meme p::before {
+  content: 'МОЙ ОТЗЫВ';
+  position: absolute;
+  top: 7px; left: 9px;
+  color: #bd76ed;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+@media (max-width: 900px) {
+  .good-memes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .good-memes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 12px; }
+  .good-meme { padding: 5px; }
+  .good-meme .meme-video-frame { max-height: 230px; }
+  .good-meme .meme-big-play { width: 40px; height: 40px; font-size: 15px; }
+  .good-meme .meme-video-controls { gap: 4px 8px; padding: 4px 6px; }
+  .good-meme p { min-height: 58px; font-size: 10px; padding-inline: 7px; }
 }
